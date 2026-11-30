@@ -17,8 +17,9 @@
     "db:seed": "tsx prisma/seed.ts",
     "db:test:prepare": "DATABASE_URL=\"postgresql://mm:mm_dev_pw@localhost:5432/mmsolution_test?schema=public\" prisma migrate deploy",
     "render:studio": "node scripts/render-studio.mjs",
-    "vercel-build": "node scripts/vercel-build.mjs",
-    "postinstall": "prisma generate"
+    "vercel-build": "node scripts/deploy-build.mjs",
+    "postinstall": "prisma generate",
+    "deploy-build": "node scripts/deploy-build.mjs"
   },
   "dependencies": {
     "@prisma/client": "^6.19.3",
@@ -67,5 +68,8 @@
   "overrides": {
     "postcss": "^8.5.33",
     "deepmerge-ts": "^8.0.2"
+  },
+  "engines": {
+    "node": ">=20 <25"
   }
 }

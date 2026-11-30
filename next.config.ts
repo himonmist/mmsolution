@@ -14,8 +14,8 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   devIndicators: false,
-  // Vercel builds its own output; standalone is for Docker/VPS.
-  output: process.env.VERCEL ? undefined : "standalone",
+  // Standalone server bundle only for Docker images; Vercel and Hostinger run `next start` from .next.
+  output: process.env.STANDALONE === "1" ? "standalone" : undefined,
   images: {
     formats: ["image/avif", "image/webp"],
     deviceSizes: [420, 640, 828, 1080, 1440, 1920],
