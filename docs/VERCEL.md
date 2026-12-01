@@ -20,7 +20,7 @@ In the project → **Storage** tab:
 | `SEED_ADMIN_EMAIL` | your admin email |
 | `SEED_ADMIN_PASSWORD` | strong password (≥12 chars, upper/lower/number/symbol) |
 | `SITE_URL` | *(optional)* `https://your-domain.com` once you add a domain — defaults to the `*.vercel.app` URL |
-| `SMTP_URL`, `MAIL_FROM` | *(optional)* for password-reset emails |
+| `SMTP_HOST` / `SMTP_PORT` / `SMTP_USER` / `SMTP_PASS` | `smtp.hostinger.com` / `465` / `info@mmbsbd.com` / mailbox password — e-mails every inquiry to info@mmbsbd.com |
 
 ## 4. Deploy
 **Deployments → Redeploy** (or push to the branch). The build log shows `Applying migration…`, `Created super admin…`, `Seed complete.`

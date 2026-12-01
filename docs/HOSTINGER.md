@@ -30,7 +30,7 @@ Copy the values from Vercel → Project **mmsolution** → Settings → Environm
 | `IP_HASH_SALT` | same as Vercel |
 | `SITE_URL` | `https://your-domain.com` (the Hostinger domain) |
 | `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD` | optional — set them on **one** host only, or with identical values on both |
-| `SMTP_URL`, `MAIL_FROM` | optional — password-reset e-mails (Hostinger e-mail SMTP works) |
+| `SMTP_HOST` / `SMTP_PORT` / `SMTP_USER` / `SMTP_PASS` | `smtp.hostinger.com` / `465` / `info@mmbsbd.com` / mailbox password — e-mails every inquiry to info@mmbsbd.com |
 
 Click **Deploy**. The build log shows `Applying migration…` / `Seed complete.` / `Compiled successfully`.
 

@@ -219,3 +219,21 @@ export async function toggleUserAction(id: string): Promise<ActionResult> {
     return { ok: true };
   } catch (e) { return fail(e); }
 }
+
+// ───────────── E-mail notifications ─────────────
+export async function sendTestEmailAction(): Promise<ActionResult> {
+  try {
+    const user = await requireActor("settings.manage");
+    const { mailConfigured, sendMail } = await import("@/lib/mailer");
+    const { getSettings } = await import("@/lib/settings");
+    if (!mailConfigured()) return { ok: false, error: "SMTP is not configured yet. Add SMTP_HOST, SMTP_PORT, SMTP_USER and SMTP_PASS in your hosting environment variables, then redeploy." };
+    const to = process.env.INQUIRY_NOTIFY_TO || (await getSettings()).contact.email;
+    await sendMail({ to, subject: "Test: website inquiry notifications are working", text: `This is a test e-mail sent from the MM Business Solution CMS by ${user.email}.\n\nNew website inquiries will be delivered to ${to}.` });
+    await logActivity(user.id, "test_email", "settings", undefined, `to ${to}`);
+    return { ok: true, message: `Test e-mail sent to ${to}. Check the inbox (and spam folder).` };
+  } catch (e) {
+    const msg = (e as Error)?.message ?? "";
+    if (/Forbidden|Unauthenticated/.test(msg)) return { ok: false, error: "You do not have permission for this action." };
+    return { ok: false, error: `Sending failed: ${msg.slice(0, 200)}` };
+  }
+}

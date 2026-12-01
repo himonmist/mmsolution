@@ -2,6 +2,8 @@ import { requireUser } from "@/lib/auth/session";
 import { getSettings } from "@/lib/settings";
 import { PageHeader } from "@/components/admin/ui";
 import { SettingsForm } from "@/components/admin/SettingsForm";
+import { EmailNotifications } from "@/components/admin/EmailNotifications";
+import { mailConfigured } from "@/lib/mailer";
 export const metadata = { title: "Site settings" };
 
 export default async function SettingsPage() {
@@ -16,6 +18,8 @@ export default async function SettingsPage() {
           { key: "whatsapp", label: "WhatsApp number", help: "International format, e.g. 8801XXXXXXXXX. Enables the floating WhatsApp button." },
           { key: "hours", label: "Business hours" }, { key: "mapEmbedUrl", label: "Google Maps embed URL", help: "Must start with https://www.google.com/maps/embed?" },
           { key: "address", label: "Office address", type: "textarea" }]} />
+        <EmailNotifications configured={mailConfigured()} to={process.env.INQUIRY_NOTIFY_TO || s.contact.email}
+          sender={process.env.MAIL_FROM || process.env.SMTP_USER || null} />
         <SettingsForm section="social" title="Social media" initial={s.social} fields={[
           { key: "facebook", label: "Facebook page URL" }, { key: "linkedin", label: "LinkedIn page URL" }, { key: "youtube", label: "YouTube channel URL" },
           { key: "showFacebookFeed", label: "Show Facebook page feed on Contact page (loads on click)", type: "checkbox" }]} />

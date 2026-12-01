@@ -15,6 +15,8 @@ export default defineConfig({
     url: `http://localhost:${PORT}/robots.txt`,
     reuseExistingServer: false,
     timeout: 120_000,
-    env: { DATABASE_URL: TEST_DB, SITE_URL: `http://localhost:${PORT}`, UPLOAD_DIR: "./storage/e2e-uploads", NODE_ENV: "production" },
+    env: { DATABASE_URL: TEST_DB, SITE_URL: `http://localhost:${PORT}`, UPLOAD_DIR: "./storage/e2e-uploads", NODE_ENV: "production",
+      // Local SMTP sink started by tests/e2e/email.spec.ts
+      SMTP_HOST: "127.0.0.1", SMTP_PORT: "2525", SMTP_USER: "info@mmbsbd.com", SMTP_PASS: "test-only" },
   },
 });
