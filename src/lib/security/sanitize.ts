@@ -17,6 +17,11 @@ export function sanitizeRichText(html: string): string {
   return sanitizeHtml(html ?? "", RICH);
 }
 
+const ENTITIES: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', "#39": "'", "#x27": "'", nbsp: " " };
+
+/** Plain text with all markup removed. Entities are decoded once: callers (React, e-mail builder, CSV) escape on output. */
 export function stripTags(html: string): string {
-  return sanitizeHtml(html ?? "", { allowedTags: [], allowedAttributes: {} }).replace(/\s+/g, " ").trim();
+  return sanitizeHtml(html ?? "", { allowedTags: [], allowedAttributes: {} })
+    .replace(/&(amp|lt|gt|quot|#39|#x27|nbsp);/g, (_m, e: string) => ENTITIES[e])
+    .replace(/\s+/g, " ").trim();
 }

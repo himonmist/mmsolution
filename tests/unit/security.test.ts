@@ -84,6 +84,8 @@ describe("sanitizer (XSS)", () => {
   });
   it("stripTags produces plain text", () => {
     expect(stripTags("<b>Hello</b> <i>world</i><script>x</script>")).toBe("Hello world");
+    expect(stripTags("Revit & more <b>A&B</b>")).toBe("Revit & more A&B");
+    expect(stripTags("&lt;script&gt;")).toBe("<script>");
   });
 });
 
