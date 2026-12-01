@@ -57,7 +57,9 @@ test("sitemap and robots", async ({ request }) => {
 test("official contact details are shown", async ({ page }) => {
   await page.goto("/contact");
   await expect(page.getByText("+88 01866208620").first()).toBeVisible();
-  await expect(page.getByText("info@mmbusinesssolution.com").first()).toBeVisible();
+  await expect(page.getByText("info@mmbsbd.com").first()).toBeVisible();
+  await expect(page.locator('a[href="mailto:info@mmbsbd.com"]').first()).toBeAttached();
+  expect(await page.content()).not.toContain("info@mmbusinesssolution.com");
   await expect(page.getByText(/261\/3\/B, West Agargaon Road/).first()).toBeVisible();
   await expect(page.locator('a[href^="https://wa.me/8801866208620"]').first()).toBeAttached();
 });

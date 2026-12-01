@@ -6,9 +6,11 @@ import type { PrismaClient, Prisma } from "@prisma/client";
 
 const S = (k: string) => `/media/studio/${k}.webp`;
 
+const PREVIOUS_EMAIL = "info@mmbusinesssolution.com";
+
 export const CONTACT = {
   companyName: "MM Business Solution",
-  email: "info@mmbusinesssolution.com",
+  email: "info@mmbsbd.com",
   phone: "+88 01866208620",
   whatsapp: "8801866208620",
   address: "261/3/B, West Agargaon Road,\nOli Market, Mirpur,\nDhaka-1216.",
@@ -145,6 +147,12 @@ const SERVICES = [
 export async function seedRange(prisma: PrismaClient) {
   // Official contact details — only if the CMS hasn't saved its own yet
   await prisma.siteSetting.upsert({ where: { key: "contact" }, update: {}, create: { key: "contact", value: CONTACT as Prisma.InputJsonValue } });
+  // Dec 2026: company e-mail changed. Migrate the stored value only if it is still the previous official address.
+  const contactRow = await prisma.siteSetting.findUnique({ where: { key: "contact" } });
+  const stored = (contactRow?.value ?? {}) as Record<string, unknown>;
+  if (stored.email === PREVIOUS_EMAIL) {
+    await prisma.siteSetting.update({ where: { key: "contact" }, data: { value: { ...stored, email: CONTACT.email } as Prisma.InputJsonValue } });
+  }
 
   const parents = Object.fromEntries((await prisma.category.findMany({ select: { id: true, slug: true } })).map((c) => [c.slug, c.id]));
   for (const [i, c] of SUBCATEGORIES.entries()) {

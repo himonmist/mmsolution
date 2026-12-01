@@ -26,7 +26,7 @@ export type Settings = { [K in SettingsKey]: z.infer<(typeof SETTINGS_SCHEMAS)[K
 export const DEFAULT_SETTINGS: Settings = {
   contact: {
     companyName: "MM Business Solution",
-    email: "info@mmbusinesssolution.com",
+    email: "info@mmbsbd.com",
     phone: "+88 01866208620",
     whatsapp: "8801866208620",
     address: "261/3/B, West Agargaon Road,\nOli Market, Mirpur,\nDhaka-1216.",
