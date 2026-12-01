@@ -1,5 +1,6 @@
 import { cache } from "react";
 import { prisma } from "@/lib/db";
+import { cached } from "@/lib/cache";
 import type { Prisma } from "@prisma/client";
 
 export const productCardSelect = {
@@ -11,7 +12,7 @@ export const productCardSelect = {
 } satisfies Prisma.ProductSelect;
 export type ProductCardData = Prisma.ProductGetPayload<{ select: typeof productCardSelect }>;
 
-export const getCategories = cache(async () => {
+export const getCategories = cache(cached(async () => {
   const rows = await prisma.category.findMany({
     where: { isPublished: true, parentId: null }, orderBy: { sortOrder: "asc" },
     include: {
@@ -21,24 +22,24 @@ export const getCategories = cache(async () => {
   });
   // A parent's count includes products filed under its subcategories.
   return rows.map((c) => ({ ...c, _count: { products: c._count.products + c.children.reduce((n, k) => n + k._count.products, 0) } }));
-});
+}, "categories"));
 
-export const getBrands = cache(() => prisma.brand.findMany({ where: { isActive: true }, orderBy: { sortOrder: "asc" } }));
-export const getServices = cache(() => prisma.service.findMany({ where: { isPublished: true }, orderBy: { sortOrder: "asc" } }));
+export const getBrands = cache(cached(() => prisma.brand.findMany({ where: { isActive: true }, orderBy: { sortOrder: "asc" } }), "getBrands"));
+export const getServices = cache(cached(() => prisma.service.findMany({ where: { isPublished: true }, orderBy: { sortOrder: "asc" } }), "getServices"));
 
-export const getFeaturedProducts = cache((take = 8) =>
-  prisma.product.findMany({ where: { isPublished: true, isFeatured: true }, orderBy: { sortOrder: "asc" }, take, select: productCardSelect }));
+export const getFeaturedProducts = cache(cached((take?: number) =>
+  prisma.product.findMany({ where: { isPublished: true, isFeatured: true }, orderBy: { sortOrder: "asc" }, take: take ?? 8, select: productCardSelect }), "getFeaturedProducts"));
 
-export const getProjects = cache((take?: number) =>
-  prisma.project.findMany({ where: { isPublished: true }, orderBy: [{ sortOrder: "asc" }, { completedAt: "desc" }], take, include: { images: { orderBy: { sortOrder: "asc" } } } }));
+export const getProjects = cache(cached((take?: number) =>
+  prisma.project.findMany({ where: { isPublished: true }, orderBy: [{ sortOrder: "asc" }, { completedAt: "desc" }], take, include: { images: { orderBy: { sortOrder: "asc" } } } }), "getProjects"));
 
-export const getTestimonials = cache(() => prisma.testimonial.findMany({ where: { isPublished: true }, orderBy: { sortOrder: "asc" } }));
+export const getTestimonials = cache(cached(() => prisma.testimonial.findMany({ where: { isPublished: true }, orderBy: { sortOrder: "asc" } }), "getTestimonials"));
 
-export const getPosts = cache((take?: number) =>
-  prisma.blogPost.findMany({ where: { status: "PUBLISHED" }, orderBy: { publishedAt: "desc" }, take }));
+export const getPosts = cache(cached((take?: number) =>
+  prisma.blogPost.findMany({ where: { status: "PUBLISHED" }, orderBy: { publishedAt: "desc" }, take }), "getPosts"));
 
-export const getBanners = cache((placement: string) =>
-  prisma.banner.findMany({ where: { placement, isActive: true }, orderBy: { sortOrder: "asc" } }));
+export const getBanners = cache(cached((placement: string) =>
+  prisma.banner.findMany({ where: { placement, isActive: true }, orderBy: { sortOrder: "asc" } }), "getBanners"));
 
 export type CatalogQuery = { q?: string; category?: string; brand?: string; sort?: string; filter?: string; page?: number };
 export const PAGE_SIZE = 12;

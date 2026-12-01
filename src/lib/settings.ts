@@ -1,5 +1,6 @@
 import { cache } from "react";
 import { z } from "zod";
+import { cached } from "@/lib/cache";
 import { prisma } from "@/lib/db";
 
 const link = z.object({ label: z.string().max(60), href: z.string().max(300) });
@@ -65,7 +66,7 @@ export const DEFAULT_SETTINGS: Settings = {
   },
 };
 
-export const getSettings = cache(async (): Promise<Settings> => {
+export const getSettings = cache(cached(async (): Promise<Settings> => {
   const rows = await prisma.siteSetting.findMany();
   const out = structuredClone(DEFAULT_SETTINGS) as Record<string, unknown>;
   for (const r of rows) {
@@ -75,4 +76,4 @@ export const getSettings = cache(async (): Promise<Settings> => {
     if (parsed.success) out[r.key] = parsed.data;
   }
   return out as Settings;
-});
+}, "settings"));

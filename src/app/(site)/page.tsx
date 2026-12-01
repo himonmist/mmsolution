@@ -4,6 +4,9 @@ import { IntroSection, CategoriesSection, FeaturedSection, ServicesSection, WhyS
 import { getSettings } from "@/lib/settings";
 import { getBrands, getCategories, getFeaturedProducts, getPosts, getProjects, getServices, getTestimonials } from "@/lib/queries";
 import { prisma } from "@/lib/db";
+import { cached } from "@/lib/cache";
+
+const countPublished = cached(() => prisma.product.count({ where: { isPublished: true } }), "productCount");
 import { buildFaq } from "@/lib/faq";
 import { JsonLd } from "@/components/site/JsonLd";
 import { absUrl } from "@/lib/seo";
@@ -11,7 +14,7 @@ import { absUrl } from "@/lib/seo";
 export default async function Home() {
   const [s, categories, featured, services, brands, projects, testimonials, posts, productCount] = await Promise.all([
     getSettings(), getCategories(), getFeaturedProducts(8), getServices(), getBrands(), getProjects(7), getTestimonials(), getPosts(4),
-    prisma.product.count({ where: { isPublished: true } }),
+    countPublished(),
   ]);
   // Statistics: only verifiable live counts + figures the company enters in the CMS.
   const stats = [

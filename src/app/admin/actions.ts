@@ -1,6 +1,7 @@
 "use server";
 import { redirect } from "next/navigation";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
+import { CONTENT_TAG } from "@/lib/cache";
 import { z } from "zod";
 import { prisma } from "@/lib/db";
 import { authenticate, createSession, destroySession, requestPasswordReset, resetPassword } from "@/lib/services/auth";
@@ -31,7 +32,7 @@ const fail = (e: unknown): ActionResult => {
   console.error("[admin action]", e);
   return { ok: false, error: "Something went wrong. Please try again." };
 };
-const revalidateSite = () => revalidatePath("/", "layout");
+const revalidateSite = () => { revalidateTag(CONTENT_TAG); revalidatePath("/", "layout"); };
 
 // ───────────── Auth ─────────────
 export async function loginAction(_: ActionResult | null, fd: FormData): Promise<ActionResult> {
