@@ -1,3 +1,4 @@
+"use client";
 import Link from "next/link";
 import Image from "next/image";
 import { Mail, Phone, MapPin, Clock } from "lucide-react";
@@ -7,7 +8,7 @@ import { whatsappLink } from "@/lib/whatsapp";
 import { isSafeUrl } from "@/lib/security/url";
 import type { Dict } from "@/lib/i18n/dict";
 
-export function Footer({ settings, dict, categories, services }: { settings: Settings; dict: Dict; categories: { name: string; slug: string }[]; services: { title: string; slug: string }[] }) {
+export function Footer({ settings, dict, categories, services }: { settings: Pick<Settings, "contact" | "social">; dict: Pick<Dict, "nav">; categories: { name: string; slug: string }[]; services: { title: string; slug: string }[] }) {
   const c = settings.contact;
   const wa = whatsappLink(c.whatsapp, "Hello MM Business Solution, I'd like to know more.");
   const socials = [

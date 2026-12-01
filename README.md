@@ -61,3 +61,17 @@ Product photos in `public/media/` are the three images supplied. `public/media/s
 ## Content honesty
 
 Seeded products and projects are flagged **Sample** on the site, carry no prices, specifications or availability, and testimonials are empty. Statistics show only live catalogue counts unless the team enters verified figures. Replace or unpublish sample content and confirm the brand list before launch — see `docs/ADMIN_GUIDE.md`.
+
+## Agent readiness
+
+| Feature | Where |
+|---|---|
+| MCP server (read-only catalogue tools, Streamable HTTP JSON-RPC) | `POST /mcp` — `src/lib/mcp/server.ts` |
+| MCP Server Card | `/.well-known/mcp/server-card.json`, `/mcp/server-card` — `src/lib/mcp/card.ts` |
+| WebMCP tools (`navigator.modelContext.registerTool`) + declarative `toolname` forms | `src/components/agent/WebMcpTools.tsx`, inquiry & catalogue search forms |
+| llms.txt | `/llms.txt` — `src/lib/agent/discovery.ts` |
+| Markdown for `Accept: text/markdown` | middleware rewrite → `/md/...` — `src/lib/agent/markdown.ts` |
+| Content Signals in robots.txt (`search=yes, ai-input=yes, ai-train=no`) | `/robots.txt` |
+| Structured data: Organization, LocalBusiness, WebSite + SearchAction, FAQPage, ItemList, Service, Product, Article/BlogPosting | site layout, homepage, detail pages |
+
+`sameAs` links come from **Admin → Settings → Social** (Facebook, LinkedIn, YouTube); they appear in structured data once filled in.

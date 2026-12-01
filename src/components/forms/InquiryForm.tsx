@@ -59,7 +59,8 @@ export function InquiryForm({ type, product, onDone, compact }: Props) {
   );
 
   return (
-    <form onSubmit={onSubmit} noValidate={false} className="relative grid gap-4">
+    <form onSubmit={onSubmit} noValidate={false} className="relative grid gap-4"
+      {...({ toolname: `send_${type.toLowerCase()}_inquiry`, tooldescription: "Send this inquiry to the MM Business Solution sales team (name, e-mail and message required). The team replies by e-mail or phone." } as Record<string, string>)}>
       {/* Honeypot — hidden from humans and assistive tech */}
       <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
         <label>Website <input name="website" tabIndex={-1} autoComplete="off" /></label>

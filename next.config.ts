@@ -18,7 +18,9 @@ const nextConfig: NextConfig = {
   output: process.env.STANDALONE === "1" ? "standalone" : undefined,
   images: {
     formats: ["image/avif", "image/webp"],
-    deviceSizes: [420, 640, 828, 1080, 1440, 1920],
+    // Few breakpoints keep srcset attributes (and page weight) small.
+    deviceSizes: [640, 1080, 1920],
+    imageSizes: [96, 256, 384],
     minimumCacheTTL: 60 * 60 * 24 * 7,
     remotePatterns: [{ protocol: "https", hostname: "*.public.blob.vercel-storage.com" }],
   },

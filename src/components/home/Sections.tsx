@@ -1,3 +1,4 @@
+"use client";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Check, Quote } from "lucide-react";
@@ -330,6 +331,29 @@ export function FinalCta() {
           </div>
         </div>
       </Reveal>
+    </section>
+  );
+}
+
+export function FaqSection({ items }: { items: { q: string; a: string }[] }) {
+  return (
+    <section id="faq" className="bg-mist py-20 md:py-28" aria-labelledby="faq-h">
+      <div className="container-x grid gap-10 lg:grid-cols-[1fr_1.6fr]">
+        <div>
+          <p className="eyebrow eyebrow-dot">FAQ</p>
+          <h2 id="faq-h" className="display mt-4 text-4xl text-ink md:text-5xl">Questions, answered.</h2>
+        </div>
+        <div className="divide-y divide-line rounded-3xl bg-white px-6 shadow-lift">
+          {items.map((f) => (
+            <details key={f.q} className="group py-5">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-bold text-ink">
+                {f.q}<span aria-hidden className="text-xl text-brand-blue transition group-open:rotate-45">+</span>
+              </summary>
+              <p className="mt-3 leading-relaxed text-slate">{f.a}</p>
+            </details>
+          ))}
+        </div>
+      </div>
     </section>
   );
 }

@@ -30,10 +30,10 @@ export default async function ProductsPage({ searchParams }: { searchParams: SP 
       <PageHero eyebrow="Product catalogue" title={activeCat ? activeCat.name : "Every product your business runs on."}
         body={activeCat?.description ?? "Browse by category or brand, then send an inquiry — our team confirms specifications, availability and pricing in a formal quotation."}
         crumbs={activeCat ? [["Products", "/products"], ...(activeParent && activeParent.slug !== activeCat.slug ? [[activeParent.name, href({ category: activeParent.slug })] as [string, string]] : []), [activeCat.name, href({ category: activeCat.slug })]] : [["Products", "/products"]]}>
-        <form action="/products" className="mt-8 flex max-w-xl items-center gap-2 rounded-full bg-white p-1.5 pl-5 shadow-lift">
+        <form action="/products" {...({ toolname: "search_catalogue", tooldescription: "Search the product catalogue by name, model or brand", toolautosubmit: "" } as Record<string, string>)} className="mt-8 flex max-w-xl items-center gap-2 rounded-full bg-white p-1.5 pl-5 shadow-lift">
           <Search className="h-5 w-5 text-slate" />
           {q.category && <input type="hidden" name="category" value={q.category} />}
-          <input name="q" defaultValue={q.q} maxLength={100} placeholder="Search by name, model or brand…" aria-label="Search products" className="h-11 flex-1 bg-transparent text-ink outline-none" />
+          <input name="q" {...({ toolparamdescription: "Search keywords, model number or brand" } as Record<string, string>)} defaultValue={q.q} maxLength={100} placeholder="Search by name, model or brand…" aria-label="Search products" className="h-11 flex-1 bg-transparent text-ink outline-none" />
           <button className="btn btn-primary !min-h-11">Search</button>
         </form>
       </PageHero>

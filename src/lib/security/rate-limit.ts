@@ -41,5 +41,6 @@ export const limiters = {
   login: (g.__mmLimiters.login ??= new RateLimiter({ limit: 10, windowMs: 15 * 60_000 })),
   search: (g.__mmLimiters.search ??= new RateLimiter({ limit: 60, windowMs: 60_000 })),
   chat: (g.__mmLimiters.chat ??= new RateLimiter({ limit: 30, windowMs: 60_000 })),
+  mcp: (g.__mmLimiters.mcp ??= new RateLimiter({ limit: 120, windowMs: 60_000 })),
   reset: (g.__mmLimiters.reset ??= new RateLimiter({ limit: 5, windowMs: 60 * 60_000 })),
 };
