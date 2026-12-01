@@ -108,3 +108,14 @@ test("official Canon product photos and Adobe/Canon logos", async ({ page }) => 
     await expect(card.locator("svg[role=img] path").first()).toBeAttached();
   }
 });
+
+test("back-to-top button appears after scrolling and returns to the top", async ({ page }) => {
+  await page.goto("/products");
+  const btn = page.locator("button[aria-label=\"Back to top\"]");
+  await expect(btn).toHaveCSS("opacity", "0");
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  await expect(btn).toHaveCSS("opacity", "1");
+  await btn.click();
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeLessThan(5);
+  await expect(page.locator("#main")).toBeFocused();
+});

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Bot, Send, X } from "lucide-react";
 import { WhatsappIcon } from "@/components/ui/icons";
+import { BackToTop } from "./BackToTop";
 
 type Msg = { from: "bot" | "me"; text: string; links?: { label: string; href: string }[] };
 
@@ -35,7 +36,7 @@ export function FloatingAssist({ whatsapp, greeting, chatbot }: { whatsapp: stri
   }
 
   return (
-    <div className="fixed bottom-4 right-4 z-[55] flex flex-col items-end gap-3 sm:bottom-6 sm:right-6">
+    <div className="pointer-events-none fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-[max(1rem,env(safe-area-inset-right))] z-[55] flex flex-col items-end gap-3 sm:bottom-6 sm:right-6 [&>*]:pointer-events-auto">
       <AnimatePresence>
         {open && chatbot && (
           <motion.div
@@ -85,6 +86,8 @@ export function FloatingAssist({ whatsapp, greeting, chatbot }: { whatsapp: stri
         )}
       </AnimatePresence>
 
+      {/* Sits above the contact buttons, centred over the right-most one; hidden while the chat is open */}
+      <div className="mr-1 sm:mr-1"><BackToTop hidden={open} /></div>
       <div className="flex items-center gap-3">
         {whatsapp && (
           <a href={whatsapp} target="_blank" rel="noopener noreferrer" aria-label="Chat on WhatsApp"
