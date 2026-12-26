@@ -2,12 +2,15 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { BrandMark } from "@/components/ui/BrandMark";
 import { prisma } from "@/lib/db";
+import { cached } from "@/lib/cache";
+
+const getBrandsWithCounts = cached(() => prisma.brand.findMany({ where: { isActive: true }, orderBy: { sortOrder: "asc" }, include: { _count: { select: { products: { where: { isPublished: true } } } } } }), "brandsWithCounts");
 import { PageHero } from "@/components/site/PageHero";
 
 export const metadata: Metadata = { title: "Brands", description: "Technology brands available through MM Business Solution.", alternates: { canonical: "/brands" } };
 
 export default async function BrandsPage() {
-  const brands = await prisma.brand.findMany({ where: { isActive: true }, orderBy: { sortOrder: "asc" }, include: { _count: { select: { products: { where: { isPublished: true } } } } } });
+  const brands = await getBrandsWithCounts();
   return (
     <>
       <PageHero eyebrow="Technology brands" title="Brands we work with" body="Genuine products from established technology manufacturers." crumbs={[["Brands", "/brands"]]} />

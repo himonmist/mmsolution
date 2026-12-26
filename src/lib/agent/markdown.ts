@@ -1,5 +1,6 @@
 /** Markdown representations of public pages, served when an agent sends `Accept: text/markdown`. */
 import { prisma } from "@/lib/db";
+import { cached } from "@/lib/cache";
 import { getSettings } from "@/lib/settings";
 import { sanitizeRichText } from "@/lib/security/sanitize";
 import { absUrl } from "@/lib/seo";
@@ -107,7 +108,7 @@ async function contact() {
 const SLUG = /^[a-z0-9-]{1,96}$/;
 
 /** Returns Markdown for a public path, or null when there is no Markdown representation. */
-export async function renderMarkdown(pathname: string, query: URLSearchParams): Promise<string | null> {
+async function renderMarkdownUncached(pathname: string, query: URLSearchParams): Promise<string | null> {
   const parts = pathname.replace(/\/+$/, "").split("/").filter(Boolean);
   let body: string | null = null;
   const [a, b, ...rest] = parts;
@@ -129,3 +130,7 @@ export async function renderMarkdown(pathname: string, query: URLSearchParams): 
   if (!body) return null;
   return body.replace(/\n{3,}/g, "\n\n") + (await footer());
 }
+
+const renderCached = cached((pathname: string, qs: string) => renderMarkdownUncached(pathname, new URLSearchParams(qs)), "markdown");
+/** Returns Markdown for a public path, or null when there is no Markdown representation (cached until content changes). */
+export const renderMarkdown = (pathname: string, query: URLSearchParams) => renderCached(pathname, query.toString());

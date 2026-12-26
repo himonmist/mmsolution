@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cache } from "react";
+import { cached } from "@/lib/cache";
 import { prisma } from "@/lib/db";
 import { PageHero } from "@/components/site/PageHero";
 import { RichText } from "@/components/site/RichText";
@@ -11,7 +12,7 @@ import { FacebookIcon, LinkedinIcon } from "@/components/ui/icons";
 import { absUrl } from "@/lib/seo";
 
 type Params = Promise<{ slug: string }>;
-const get = cache((slug: string) => prisma.blogPost.findFirst({ where: { slug, status: "PUBLISHED" } }));
+const get = cache(cached((slug: string) => prisma.blogPost.findFirst({ where: { slug, status: "PUBLISHED" } }), "post"));
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const p = await get((await params).slug);

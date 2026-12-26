@@ -17,12 +17,15 @@ import { whatsappLink } from "@/lib/whatsapp";
 import { absUrl } from "@/lib/seo";
 import { stripTags } from "@/lib/security/sanitize";
 import { cache } from "react";
+import { cached } from "@/lib/cache";
 
 type Params = Promise<{ slug: string }>;
-const getProduct = cache((slug: string) => prisma.product.findFirst({
+const getProduct = cache(cached((slug: string) => prisma.product.findFirst({
   where: { slug, isPublished: true },
   include: { brand: true, category: true, images: { orderBy: { sortOrder: "asc" } }, specifications: { orderBy: { sortOrder: "asc" } } },
-}));
+}), "product"));
+const getRelated = cached((categoryId: string, id: string) =>
+  prisma.product.findMany({ where: { isPublished: true, categoryId, NOT: { id } }, take: 4, orderBy: { sortOrder: "asc" }, select: productCardSelect }), "related");
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const p = await getProduct((await params).slug);
@@ -37,7 +40,7 @@ export default async function ProductPage({ params }: { params: Params }) {
   if (!p) notFound();
   const [s, related] = await Promise.all([
     getSettings(),
-    prisma.product.findMany({ where: { isPublished: true, categoryId: p.categoryId, NOT: { id: p.id } }, take: 4, orderBy: { sortOrder: "asc" }, select: productCardSelect }),
+    getRelated(p.categoryId, p.id),
   ]);
   const price = priceLabel({ priceMode: p.priceMode, price: p.price, currency: p.currency });
   const av = AVAILABILITY[p.availability];

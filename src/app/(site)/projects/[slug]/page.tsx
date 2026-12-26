@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { cache } from "react";
+import { cached } from "@/lib/cache";
 import { Calendar, Info } from "lucide-react";
 import { prisma } from "@/lib/db";
 import { PageHero } from "@/components/site/PageHero";
@@ -9,7 +10,7 @@ import { RichText } from "@/components/site/RichText";
 import { FinalCta } from "@/components/home/Sections";
 
 type Params = Promise<{ slug: string }>;
-const get = cache((slug: string) => prisma.project.findFirst({ where: { slug, isPublished: true }, include: { images: { orderBy: { sortOrder: "asc" } } } }));
+const get = cache(cached((slug: string) => prisma.project.findFirst({ where: { slug, isPublished: true }, include: { images: { orderBy: { sortOrder: "asc" } } } }), "project"));
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const p = await get((await params).slug);

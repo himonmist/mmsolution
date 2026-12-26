@@ -1,18 +1,22 @@
 import type { MetadataRoute } from "next";
 import { prisma } from "@/lib/db";
 import { siteUrl } from "@/lib/seo";
+import { cached } from "@/lib/cache";
 
-export const dynamic = "force-dynamic";
-export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const u = siteUrl();
-  const [products, services, projects, posts, pages, cats] = await Promise.all([
+const getSitemapRows = cached(() => Promise.all([
     prisma.product.findMany({ where: { isPublished: true }, select: { slug: true, updatedAt: true } }),
     prisma.service.findMany({ where: { isPublished: true }, select: { slug: true, updatedAt: true } }),
     prisma.project.findMany({ where: { isPublished: true }, select: { slug: true, updatedAt: true } }),
     prisma.blogPost.findMany({ where: { status: "PUBLISHED" }, select: { slug: true, updatedAt: true } }),
     prisma.page.findMany({ where: { status: "PUBLISHED" }, select: { slug: true, updatedAt: true } }),
     prisma.category.findMany({ where: { isPublished: true }, select: { slug: true, updatedAt: true } }),
-  ]);
+  ]), "sitemap");
+
+export const dynamic = "force-dynamic";
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const u = siteUrl();
+  const [products, services, projects, posts, pages, cats] = await getSitemapRows();
+
   const fixed = ["", "/about", "/products", "/solutions", "/brands", "/projects", "/news", "/contact", "/quote"].map((p) => ({ url: `${u}${p}`, changeFrequency: "weekly" as const, priority: p === "" ? 1 : 0.8 }));
   return [
     ...fixed,

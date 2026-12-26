@@ -44,7 +44,7 @@ export const getBanners = cache(cached((placement: string) =>
 export type CatalogQuery = { q?: string; category?: string; brand?: string; sort?: string; filter?: string; page?: number };
 export const PAGE_SIZE = 12;
 
-export async function searchProducts(query: CatalogQuery) {
+export const searchProducts = cached(async (query: CatalogQuery) => {
   const where: Prisma.ProductWhereInput = { isPublished: true };
   if (query.category) where.category = { OR: [{ slug: query.category }, { parent: { slug: query.category } }] };
   if (query.brand) where.brand = { slug: query.brand };
@@ -66,11 +66,15 @@ export async function searchProducts(query: CatalogQuery) {
     prisma.product.count({ where }),
   ]);
   return { items, total, page, pages: Math.max(1, Math.ceil(total / PAGE_SIZE)) };
-}
+}, "searchProducts");
 
 export async function siteSearch(q: string) {
-  const term = q.trim().slice(0, 80);
+  const term = q.trim().slice(0, 80).toLowerCase();
   if (term.length < 2) return { products: [], categories: [], brands: [], services: [], posts: [] };
+  return siteSearchCached(term);
+}
+
+const siteSearchCached = cached(async (term: string) => {
   const ci = { contains: term, mode: "insensitive" as const };
   const [products, categories, brands, services, posts] = await Promise.all([
     prisma.product.findMany({ where: { isPublished: true, OR: [{ name: ci }, { modelNumber: ci }, { brand: { name: ci } }, { shortDescription: ci }] }, take: 8, select: { name: true, slug: true, brand: { select: { name: true } }, images: { take: 1, select: { url: true } } } }),
@@ -80,4 +84,4 @@ export async function siteSearch(q: string) {
     prisma.blogPost.findMany({ where: { status: "PUBLISHED", OR: [{ title: ci }, { excerpt: ci }] }, take: 5, select: { title: true, slug: true } }),
   ]);
   return { products, categories, brands, services, posts };
-}
+}, "siteSearch");

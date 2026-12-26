@@ -1,4 +1,5 @@
 /** Read-only, public catalogue data shaped for agents (MCP, WebMCP, Markdown, llms.txt). */
+import { cached } from "@/lib/cache";
 import { prisma } from "@/lib/db";
 import { getSettings } from "@/lib/settings";
 import { stripTags } from "@/lib/security/sanitize";
@@ -8,7 +9,7 @@ import type { Prisma } from "@prisma/client";
 
 const AVAIL: Record<string, string> = { IN_STOCK: "In stock", LIMITED: "Limited stock", PRE_ORDER: "Pre-order", ON_REQUEST: "Available on request", OUT_OF_STOCK: "Out of stock", UNSPECIFIED: "Confirm with sales" };
 
-export async function searchProducts(opts: { query?: string; category?: string; brand?: string; limit?: number }) {
+async function searchProductsUncached(opts: { query?: string; category?: string; brand?: string; limit?: number }) {
   const where: Prisma.ProductWhereInput = { isPublished: true };
   if (opts.category) where.category = { OR: [{ slug: opts.category }, { parent: { slug: opts.category } }] };
   if (opts.brand) where.brand = { slug: opts.brand };
@@ -28,7 +29,7 @@ export async function searchProducts(opts: { query?: string; category?: string; 
   }));
 }
 
-export async function getProduct(slug: string) {
+async function getProductUncached(slug: string) {
   const p = await prisma.product.findFirst({
     where: { slug, isPublished: true },
     include: { brand: true, category: true, images: { orderBy: { sortOrder: "asc" } }, specifications: { orderBy: { sortOrder: "asc" } } },
@@ -42,7 +43,7 @@ export async function getProduct(slug: string) {
   };
 }
 
-export async function listCategories() {
+async function listCategoriesUncached() {
   const rows = await prisma.category.findMany({
     where: { isPublished: true, parentId: null }, orderBy: { sortOrder: "asc" },
     include: { children: { where: { isPublished: true }, orderBy: { sortOrder: "asc" }, select: { name: true, slug: true } } },
@@ -50,7 +51,7 @@ export async function listCategories() {
   return rows.map((c) => ({ name: c.name, slug: c.slug, description: c.description, url: absUrl(`/products?category=${c.slug}`), subcategories: c.children.map((k) => ({ name: k.name, slug: k.slug })) }));
 }
 
-export async function listServices() {
+async function listServicesUncached() {
   const rows = await prisma.service.findMany({ where: { isPublished: true }, orderBy: { sortOrder: "asc" } });
   return rows.map((s) => ({ title: s.title, slug: s.slug, summary: s.summary, features: s.features, url: absUrl(`/solutions/${s.slug}`) }));
 }
@@ -63,3 +64,11 @@ export async function contactInfo() {
     note: "Products are sold by quotation (no online checkout). Send an inquiry or request a quote.",
   };
 }
+
+export const searchProducts = cached((opts: { query?: string; category?: string; brand?: string; limit?: number }) => searchProductsUncached(opts), "agentSearch");
+
+export const getProduct = cached((slug: string) => getProductUncached(slug), "agentProduct");
+
+export const listCategories = cached(() => listCategoriesUncached(), "agentCategories");
+
+export const listServices = cached(() => listServicesUncached(), "agentServices");

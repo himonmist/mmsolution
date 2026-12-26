@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cache } from "react";
+import { cached } from "@/lib/cache";
 import { Check } from "lucide-react";
 import { prisma } from "@/lib/db";
 import { PageHero } from "@/components/site/PageHero";
@@ -12,7 +13,8 @@ import { Icon } from "@/components/ui/icons";
 import { absUrl } from "@/lib/seo";
 
 type Params = Promise<{ slug: string }>;
-const get = cache((slug: string) => prisma.service.findFirst({ where: { slug, isPublished: true } }));
+const get = cache(cached((slug: string) => prisma.service.findFirst({ where: { slug, isPublished: true } }), "service"));
+const getOthers = cached((id: string) => prisma.service.findMany({ where: { isPublished: true, NOT: { id } }, orderBy: { sortOrder: "asc" } }), "serviceOthers");
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const s = await get((await params).slug);
@@ -22,7 +24,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 export default async function ServicePage({ params }: { params: Params }) {
   const s = await get((await params).slug);
   if (!s) notFound();
-  const others = await prisma.service.findMany({ where: { isPublished: true, NOT: { id: s.id } }, orderBy: { sortOrder: "asc" } });
+  const others = await getOthers(s.id);
   const type = /network|cctv|server|infrastructure/i.test(s.slug) ? "NETWORKING_PROJECT" : "CORPORATE_QUOTE";
   return (
     <>

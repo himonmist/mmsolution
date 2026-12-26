@@ -1,10 +1,11 @@
 import { prisma } from "@/lib/db";
+import { cached } from "@/lib/cache";
 import { getSettings } from "@/lib/settings";
 import { absUrl } from "@/lib/seo";
 import { listCategories, listServices } from "./catalog";
 
 /** llms.txt (https://llmstxt.org): H1, blockquote summary, then sections of annotated links. */
-export async function buildLlmsTxt(): Promise<string> {
+async function buildLlmsTxtUncached(): Promise<string> {
   const s = await getSettings();
   const [cats, services, products, posts] = await Promise.all([
     listCategories(), listServices(),
@@ -51,3 +52,5 @@ export function buildRobotsTxt(base: string): string {
     "",
   ].join("\n");
 }
+
+export const buildLlmsTxt = cached(() => buildLlmsTxtUncached(), "llms");

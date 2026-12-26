@@ -16,11 +16,12 @@ export function reviveDates<T>(v: T, key = ""): T {
 
 /**
  * Caches a read-only query across requests (fewer round trips to the database and no wait for a
- * sleeping serverless database). Refreshed when an admin saves content, or after 10 minutes at the latest.
+ * sleeping serverless database). There is no timed expiry: entries refresh only when an admin saves content
+ * (revalidateTag) or the site is redeployed, so visitors and crawlers never wake the database.
  * Tests run outside Next.js, so they call the query directly.
  */
 export function cached<A extends unknown[], R>(fn: (...args: A) => Promise<R>, key: string): (...args: A) => Promise<R> {
   if (process.env.VITEST) return fn;
-  const c = unstable_cache(fn, ["mm", key], { tags: [CONTENT_TAG], revalidate: 600 });
+  const c = unstable_cache(fn, ["mm", key], { tags: [CONTENT_TAG], revalidate: false });
   return async (...args: A) => reviveDates(await c(...args));
 }
